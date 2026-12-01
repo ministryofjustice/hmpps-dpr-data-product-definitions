@@ -44,7 +44,7 @@ object TestDataConstants {
         when (dataType.uppercase()) {
             "VARCHAR(30)", "VARCHAR" -> generateVarchar(dataType, 10)
             "DOUBLE PRECISION"       -> (1..100).random().toDouble()
-            "BIGINT"                 -> (1..10000).random().toLong()
+            "BIGINT"                 -> (1..100).random().toLong()
             "INTEGER"                -> (1..100).random()
             "DATE"                   -> LocalDate.now()
                 .minusDays((0..365).random().toLong())
