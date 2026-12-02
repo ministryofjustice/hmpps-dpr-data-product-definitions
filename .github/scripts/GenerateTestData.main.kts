@@ -69,9 +69,9 @@ object TestDataGenerator {
             "UNIT_DESCRIPTION_4_SHORT" ->  generateLocation(aTozChar)
             "UNIT_CODE_1" -> aTozChar
             "IEP_LEVEL" -> listOf("Basic", "Enhanced", "Standard").random()
-            "PRISON_CODE" -> getSequentialOrRandomValue(listOf("WSI", "RSI", "KMI"), rowNum)
-            "PCODE" -> getSequentialOrRandomValue(listOf("WSI", "RSI", "KMI"), rowNum)
-            "PRISON_ID" -> getSequentialOrRandomValue(listOf("WSI", "RSI", "KMI"), rowNum)
+            "PRISON_CODE" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
+            "PCODE" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
+            "PRISON_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
             "PRISON_NAME" -> getSequentialOrRandomValue(listOf("WORMWOOD SCRUBS (HMP)", "Swaleside (HMP)", "Kirkham (HMP)"), rowNum)
             "PNAME" -> getSequentialOrRandomValue(listOf("WORMWOOD SCRUBS (HMP)", "Swaleside (HMP)", "Kirkham (HMP)"), rowNum)
             "LOCATION_NAME" -> getSequentialOrRandomValue(listOf("WORMWOOD SCRUBS (HMP)", "Swaleside (HMP)", "Kirkham (HMP)"), rowNum)
