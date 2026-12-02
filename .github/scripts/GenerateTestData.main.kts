@@ -37,7 +37,7 @@ object TestDataConstants {
         "int" to "INTEGER",
         "float" to "DOUBLE PRECISION",
         "datetime" to "TIMESTAMP",
-        "timestamp" to "TIMESTAMP"
+        "timestamp" to "DATE"
     )
 
     fun redshiftTypeValueAssigner(dataType: String): Any =
@@ -51,7 +51,7 @@ object TestDataConstants {
                 .toString()
             "TIMESTAMP"               -> LocalDateTime.now()
                                         .minusDays((0..450).random().toLong())
-                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
             else -> ""
         }
 }
