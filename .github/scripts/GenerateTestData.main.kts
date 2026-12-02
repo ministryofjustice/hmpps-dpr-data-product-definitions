@@ -37,7 +37,7 @@ object TestDataConstants {
         "int" to "INTEGER",
         "float" to "DOUBLE PRECISION",
         "datetime" to "TIMESTAMP",
-        "timestamp" to "DATE"
+        "timestamp" to "TIMESTAMP"
     )
 
     fun redshiftTypeValueAssigner(dataType: String): Any =
@@ -47,9 +47,9 @@ object TestDataConstants {
             "BIGINT"                 -> (1..100).random().toLong()
             "INTEGER"                -> (1..100).random()
             "DATE"                   -> LocalDate.now()
-                .minusDays((0..365).random().toLong())
-                .toString()
-            "TIMESTAMP"               -> LocalDateTime.now()
+                                        .minusDays((0..365).random().toLong())
+                                        .toString()
+            "TIMESTAMP"              -> LocalDateTime.now()
                                         .minusDays((0..450).random().toLong())
                                         .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
             else -> ""
@@ -76,8 +76,8 @@ object TestDataGenerator {
             "PNAME" -> getSequentialOrRandomValue(listOf("WORMWOOD SCRUBS (HMP)", "Swaleside (HMP)", "Kirkham (HMP)"), rowNum)
             "LOCATION_NAME" -> getSequentialOrRandomValue(listOf("WORMWOOD SCRUBS (HMP)", "Swaleside (HMP)", "Kirkham (HMP)"), rowNum)
             "ACTIVITY_STATUS" -> listOf("Archived", "Live").random()
-            "ESTABLISHMENT_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "MWI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
-            "ORGANISATION_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "MWI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
+            "ESTABLISHMENT_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
+            "ORGANISATION_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
             else -> TestDataConstants.redshiftTypeValueAssigner(dataType)
         }
     }
