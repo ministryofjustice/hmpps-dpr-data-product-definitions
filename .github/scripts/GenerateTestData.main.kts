@@ -35,21 +35,22 @@ object TestDataConstants {
         "double" to "DOUBLE PRECISION",
         "long" to "BIGINT",
         "int" to "INTEGER",
+        "float" to "DOUBLE PRECISION",
         "datetime" to "TIMESTAMP",
-        "timestamp" to "TIMESTAMP",
+        "timestamp" to "TIMESTAMP"
     )
 
     fun redshiftTypeValueAssigner(dataType: String): Any =
         when (dataType.uppercase()) {
             "VARCHAR(30)", "VARCHAR" -> generateVarchar(dataType, 10)
             "DOUBLE PRECISION"       -> (1..100).random().toDouble()
-            "BIGINT"                 -> (1..10000).random().toLong()
+            "BIGINT"                 -> (1..100).random().toLong()
             "INTEGER"                -> (1..100).random()
             "DATE"                   -> LocalDate.now()
-                .minusDays((0..365).random().toLong())
-                .toString()
-            "TIMESTAMP"               -> LocalDateTime.now()
                                         .minusDays((0..365).random().toLong())
+                                        .toString()
+            "TIMESTAMP"              -> LocalDateTime.now()
+                                        .minusDays((0..450).random().toLong())
                                         .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
             else -> ""
         }
@@ -68,15 +69,15 @@ object TestDataGenerator {
             "UNIT_DESCRIPTION_4_SHORT" ->  generateLocation(aTozChar)
             "UNIT_CODE_1" -> aTozChar
             "IEP_LEVEL" -> listOf("Basic", "Enhanced", "Standard").random()
-            "PRISON_CODE" -> getSequentialOrRandomValue(listOf("WSI", "RSI", "KMI"), rowNum)
-            "PCODE" -> getSequentialOrRandomValue(listOf("WSI", "RSI", "KMI"), rowNum)
-            "PRISON_ID" -> getSequentialOrRandomValue(listOf("WSI", "RSI", "KMI"), rowNum)
+            "PRISON_CODE" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
+            "PCODE" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
+            "PRISON_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
             "PRISON_NAME" -> getSequentialOrRandomValue(listOf("WORMWOOD SCRUBS (HMP)", "Swaleside (HMP)", "Kirkham (HMP)"), rowNum)
             "PNAME" -> getSequentialOrRandomValue(listOf("WORMWOOD SCRUBS (HMP)", "Swaleside (HMP)", "Kirkham (HMP)"), rowNum)
             "LOCATION_NAME" -> getSequentialOrRandomValue(listOf("WORMWOOD SCRUBS (HMP)", "Swaleside (HMP)", "Kirkham (HMP)"), rowNum)
             "ACTIVITY_STATUS" -> listOf("Archived", "Live").random()
-            "ESTABLISHMENT_ID" -> getSequentialOrRandomValue(listOf("WSI", "RSI", "KMI"), rowNum)
-            "ORGANISATION_ID" -> getSequentialOrRandomValue(listOf("WSI", "RSI", "KMI"), rowNum)
+            "ESTABLISHMENT_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
+            "ORGANISATION_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
             else -> TestDataConstants.redshiftTypeValueAssigner(dataType)
         }
     }
@@ -120,6 +121,8 @@ object TestDataGenerator {
         return "Value$ramNum".take(length)
     }
 
+    // This method help dashboard test data generation
+    // If dashboards rowcount is below ids.size i.e, ESTABLISHMENT_ID defined then the method produces the sequence
     private fun getSequentialOrRandomValue( ids: List<String>, rowNum: Int ): String {
             if ((rowNum-1) < ids.size) {
                 return  ids[rowNum-1 ]
@@ -149,7 +152,7 @@ fun main() {
 
     val dashboardRowCount = System.getenv("TEST_DATA_DASHBOARD_ROW_COUNT")
         ?.toIntOrNull()
-        ?: 3
+        ?: 20
 
     // Generate the test data CSV and upload it to S3
     generateTestData(tableToColumnsMap, reportRowCount, dashboardRowCount, localDPDgen)
