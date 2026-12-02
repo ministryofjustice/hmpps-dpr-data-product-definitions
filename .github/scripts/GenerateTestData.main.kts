@@ -51,7 +51,7 @@ object TestDataConstants {
                 .toString()
             "TIMESTAMP"               -> LocalDateTime.now()
                                         .minusDays((0..450).random().toLong())
-                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
             else -> ""
         }
 }
