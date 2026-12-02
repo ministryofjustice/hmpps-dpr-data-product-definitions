@@ -121,6 +121,8 @@ object TestDataGenerator {
         return "Value$ramNum".take(length)
     }
 
+    // This method help dashboard test data generation
+    // If dashboards rowcount is below ids.size i.e, ESTABLISHMENT_ID defined then the method produces the sequence
     private fun getSequentialOrRandomValue( ids: List<String>, rowNum: Int ): String {
             if ((rowNum-1) < ids.size) {
                 return  ids[rowNum-1 ]
