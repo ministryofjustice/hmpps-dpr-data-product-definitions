@@ -76,8 +76,8 @@ object TestDataGenerator {
             "PNAME" -> getSequentialOrRandomValue(listOf("WORMWOOD SCRUBS (HMP)", "Swaleside (HMP)", "Kirkham (HMP)"), rowNum)
             "LOCATION_NAME" -> getSequentialOrRandomValue(listOf("WORMWOOD SCRUBS (HMP)", "Swaleside (HMP)", "Kirkham (HMP)"), rowNum)
             "ACTIVITY_STATUS" -> listOf("Archived", "Live").random()
-            "ESTABLISHMENT_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
-            "ORGANISATION_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "KMI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
+            "ESTABLISHMENT_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "MWI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
+            "ORGANISATION_ID" -> getSequentialOrRandomValue(listOf("BWI", "ESI", "LT4","WSI", "RSI", "MWI", "AGI", "BSI", "BAI", "HCI", "LEI", "LHI", "SKI", "SPI", "MWI", "NHI", "LWI", "HEI", "HII", "HOI", "HMI"), rowNum)
             else -> TestDataConstants.redshiftTypeValueAssigner(dataType)
         }
     }
