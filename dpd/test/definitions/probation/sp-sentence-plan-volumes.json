@@ -5,7 +5,7 @@
     "metadata": {
         "author": "Data Hub",
         "owner": "Data Hub",
-        "version": "0.3"
+        "version": "15.12.26 min n max add - updated types for datasets to be correct"
     },
     "datasource": [
         {
@@ -15,10 +15,70 @@
     ],
     "dataset": [
         {
+            "id": "scorecard-dataset",
+            "name": "God dataset",
+            "datasource": "datamart",
+            "query": "WITH plan_ratios AS (SELECT sp.id, COUNT(DISTINCT g.id) AS total_goals FROM datamart.probation.sentenceplanassessmentview_sentence_plan sp LEFT JOIN datamart.probation.sentenceplanassessmentview_goal g ON sp.snapshot_id = g.sentence_plan_id WHERE sp.created_at >='2026-04-27' AND exists ( SELECT 1 FROM datamart.probation.sentenceplanassessmentview_goal g WHERE g.sentence_plan_id = sp.snapshot_id ) AND sp.deleted = false GROUP BY sp.id ), goal_ratios AS (SELECT g.id, COUNT(DISTINCT s.id) AS total_steps FROM datamart.probation.sentenceplanassessmentview_sentence_plan sp LEFT JOIN datamart.probation.sentenceplanassessmentview_goal g ON sp.snapshot_id = g.sentence_plan_id LEFT JOIN datamart.probation.sentenceplanassessmentview_step s ON g.id = s.goal_id WHERE sp.created_at >='2026-04-27' AND exists ( SELECT 1 FROM datamart.probation.sentenceplanassessmentview_goal g WHERE g.sentence_plan_id = sp.snapshot_id ) AND sp.deleted = false GROUP BY g.id) SELECT max(sp.created_at) AS to_date, count(DISTINCT sp.id) AS plan_count, count(DISTINCT g.id) AS goal_count, count(DISTINCT s.id) as step_count, ROUND(AVG(CAST(pr.total_goals AS DECIMAL(18,4))),2) AS avg_goals_per_plan, ROUND(MIN(CAST(pr.total_goals AS DECIMAL(18,4))),2) as min_goals_per_plan, ROUND(MAX(CAST(pr.total_goals AS DECIMAL(18,4))),2) as max_goals_per_plan, ROUND(AVG(CAST(gr.total_steps AS DECIMAL(18,4))),2) AS avg_steps_per_goal, COALESCE(ROUND(MIN(CAST(gr.total_steps AS DECIMAL(18,4))),2),0) as min_steps_per_goal, ROUND(MAX(CAST(gr.total_steps AS DECIMAL(18,4))),2) as max_steps_per_goal FROM datamart.probation.sentenceplanassessmentview_sentence_plan sp INNER JOIN datamart.probation.sentenceplanassessmentview_plan_agreement a ON sp.snapshot_id = a.sentence_plan_id LEFT JOIN datamart.probation.sentenceplanassessmentview_goal g ON sp.snapshot_id = g.sentence_plan_id LEFT JOIN datamart.probation.sentenceplanassessmentview_step s ON g.id = s.goal_id LEFT JOIN plan_ratios pr ON pr.id = sp.id LEFT JOIN goal_ratios gr ON gr.id = g.id WHERE sp.created_at >='2026-04-27' AND exists ( SELECT 1 FROM datamart.probation.sentenceplanassessmentview_goal g WHERE g.sentence_plan_id = sp.snapshot_id ) AND sp.deleted = false",
+            "schema": {
+                "field": [
+                    {
+                        "name": "to_date",
+                        "type": "timestamp",
+                        "display": "Date"
+                    },
+                    {
+                        "name": "plan_count",
+                        "type": "int",
+                        "display": "Sentence plans created"
+                    },
+                    {
+                        "name": "goal_count",
+                        "type": "int",
+                        "display": "Goals created"
+                    },
+                    {
+                        "name": "step_count",
+                        "type": "int",
+                        "display": "Steps created"
+                    },
+                    {
+                        "name": "avg_goals_per_plan",
+                        "type": "float",
+                        "display": "Average goals per plan"
+                    },
+                    {
+                        "name": "avg_steps_per_goal",
+                        "type": "float",
+                        "display": "Average steps per goal"
+                    },
+                    {
+                        "name": "min_goals_per_plan",
+                        "type": "float",
+                        "display": "Average goals per plan"
+                    },
+                    {
+                        "name": "min_steps_per_goal",
+                        "type": "float",
+                        "display": "Average steps per goal"
+                    },
+                    {
+                        "name": "max_goals_per_plan",
+                        "type": "float",
+                        "display": "Average goals per plan"
+                    },
+                    {
+                        "name": "max_steps_per_goal",
+                        "type": "float",
+                        "display": "Average steps per goal"
+                    }
+                ]
+            }
+        },
+        {
             "id": "active-users-count",
             "name": "Active users",
             "datasource": "datamart",
-            "query": "WITH goals AS ( select created_by_user_id, count(*) AS goal_count FROM datamart.probation.sentenceplanassessmentview_goal group by created_by_user_id ), STEPS AS ( select created_by_user_id, count(*) as step_count FROM datamart.probation.sentenceplanassessmentview_step group by created_by_user_id ) SELECT a.created_by_user_id, count(a.id) AS agreement_count, goal_count, step_count FROM datamart.probation.sentenceplanassessmentview_plan_agreement a LEFT JOIN goals g ON g.created_by_user_id = a.created_by_user_id LEFT JOIN steps s ON s.created_by_user_id = a.created_by_user_id GROUP BY a.created_by_user_id, goal_count, step_count ",
+            "query": "WITH goals AS ( select created_by_user_id, count(*) AS goal_count FROM datamart.probation.sentenceplanassessmentview_goal group by created_by_user_id ), STEPS AS ( select created_by_user_id, count(*) as step_count FROM datamart.probation.sentenceplanassessmentview_step group by created_by_user_id ) SELECT a.created_by_user_id, count(a.id) AS agreement_count, goal_count, step_count FROM datamart.probation.sentenceplanassessmentview_plan_agreement a LEFT JOIN goals g ON g.created_by_user_id = a.created_by_user_id LEFT JOIN steps s ON s.created_by_user_id = a.created_by_user_id GROUP BY a.created_by_user_id, goal_count, step_count",
             "schema": {
                 "field": [
                     {
@@ -48,13 +108,14 @@
             "id": "sp-by-month",
             "name": "SP by month",
             "datasource": "datamart",
-            "query": "select trunc(date_trunc('month',p.created_at)) as ts, count(p.id) as monthly_count, SUM (monthly_count) over (order by ts rows unbounded preceding) AS total_to_date FROM datamart.probation.sentenceplanassessmentview_sentence_plan p LEFT JOIN datamart.probation.sentenceplanassessmentview_sentence_plan_identifier i ON i.sentence_plan_id = p.id LEFT JOIN datamart.probation.sentenceplanassessmentview_plan_agreement a ON a.sentence_plan_id = p.snapshot_id WHERE exists ( SELECT 1 FROM datamart.probation.sentenceplanassessmentview_goal g WHERE g.sentence_plan_id = p.snapshot_id ) AND p.deleted = false GROUP BY ts ORDER BY ts",
+            "query": "select DATE_TRUNC('month', p.created_at) AS ts, count(p.id) as monthly_count, SUM (monthly_count) over (order by ts rows unbounded preceding) AS total_to_date FROM datamart.probation.sentenceplanassessmentview_sentence_plan p LEFT JOIN datamart.probation.sentenceplanassessmentview_sentence_plan_identifier i ON i.sentence_plan_id = p.id LEFT JOIN datamart.probation.sentenceplanassessmentview_plan_agreement a ON a.sentence_plan_id = p.snapshot_id WHERE exists ( SELECT 1 FROM datamart.probation.sentenceplanassessmentview_goal g WHERE g.sentence_plan_id = p.snapshot_id ) AND p.deleted = false GROUP BY ts ORDER BY ts",
             "schema": {
                 "field": [
                     {
                         "name": "ts",
                         "type": "timestamp",
-                        "display": "Date"
+                        "display": "Date",
+                        "formula": "format_date(${ts}, 'yyyy-MM')"
                     },
                     {
                         "name": "monthly_count",
@@ -162,7 +223,7 @@
                     },
                     {
                         "name": "not_agreed_pct",
-                        "type": "string",
+                        "type": "float",
                         "display": "Not agreed (%)"
                     },
                     {
@@ -172,22 +233,22 @@
                     },
                     {
                         "name": "could_not_answer_pct",
-                        "type": "string",
+                        "type": "float",
                         "display": "Could not answer (%)"
                     },
                     {
                         "name": "updated_could_not_agree_pct",
-                        "type": "string",
+                        "type": "float",
                         "display": "Updated could not agree (%)"
                     },
                     {
                         "name": "updated_agreed_pct",
-                        "type": "string",
+                        "type": "float",
                         "display": "Updated agreed (%)"
                     },
                     {
                         "name": "total_agreement",
-                        "type": "int",
+                        "type": "float",
                         "display": "Total Agreements (%)"
                     },
                     {
@@ -219,7 +280,7 @@
                     {
                         "name": "updated_at",
                         "type": "string",
-                        "display": "Area of need"
+                        "display": ""
                     },
                     {
                         "name": "status",
@@ -233,42 +294,42 @@
                     },
                     {
                         "name": "accommodation_count",
-                        "type": "string",
+                        "type": "int",
                         "display": ""
                     },
                     {
                         "name": "drug_count",
-                        "type": "string",
+                        "type": "int",
                         "display": ""
                     },
                     {
                         "name": "finance_count",
-                        "type": "string",
+                        "type": "int",
                         "display": ""
                     },
                     {
                         "name": "alcohol_count",
-                        "type": "string",
+                        "type": "int",
                         "display": ""
                     },
                     {
                         "name": "health_count",
-                        "type": "string",
+                        "type": "int",
                         "display": ""
                     },
                     {
                         "name": "personal_count",
-                        "type": "string",
+                        "type": "int",
                         "display": ""
                     },
                     {
                         "name": "employment_count",
-                        "type": "string",
+                        "type": "int",
                         "display": ""
                     },
                     {
                         "name": "thinking_count",
-                        "type": "string",
+                        "type": "int",
                         "display": "thinking_count"
                     },
                     {
@@ -302,7 +363,8 @@
                             "match": [
                                 "${role}",
                                 "ARNS_DIGITAL_VIEW",
-                                "SENTENCE_PLAN"
+                                "SENTENCE_PLAN",
+                                "DHABT001"
                             ]
                         }
                     ]
@@ -342,8 +404,8 @@
                     },
                     {
                         "name": "$ref:ts",
-                        "display": "S.plan created date",
-                        "formula": "",
+                        "display": "Sentence plan created date",
+                        "formula": "format_date(${ts}, 'dd/MM/yyyy')",
                         "visible": "true",
                         "sortable": true,
                         "defaultsort": false,
@@ -528,7 +590,7 @@
         {
             "id": "sentence-plan-by-user-report",
             "name": "Sentence Plan created by users report",
-            "description": "Sentence Plan agreements, goals and steps created by user report",
+            "description": "<strong>Dataset coverage before applying filters</strong><br><br> Provides a breakdown of user activity, showing how many Sentence Plan agreements, goals and steps each user has created.<br><br><strong>Available controls</strong><br><br> Sort agreement, goal and step creation counts by user ID, from lowest to highest or highest to lowest.<br><br><em>The use cases listed below are representative examples and are not intended to be a comprehensive list</em><br><br><strong>Supported Use cases:</strong><br><br> - Volume of agreements created by user<br> - Volume of goals created by user<br>- Volume of steps created by user<br><br><strong>Use cases not yet supported:</strong><br><br> - Average agreements/goals/steps created by user<br> - Min/max agreements/goals/steps created by user<br>",
             "classification": "Official",
             "version": "1.0.0",
             "render": "HTML",
@@ -582,6 +644,192 @@
     ],
     "dashboard": [
         {
+            "id": "scorecard-dashboard",
+            "name": "Since National rollout",
+            "description": "<strong>Dataset coverage</strong><br><br>Bean counting from NRO date to date of All sentence plans created, agreements, goals and steps.<br><br><strong>Available controls</strong><br><br>Currently no filters offered (can be requested/implemented).<br><br><em>The use cases listed below are representative examples and are not intended to be a comprehensive list</em><br><br><strong>Supported Use cases:</strong><br><br> - Overall numbers for Sentence plans, agreements, goals and steps created since NRO date (27/04/26) to date<br><br><strong>Use cases not yet supported:</strong><br><br> - Volume of Private beta or National rollout only plans have been created<br> - Volume of plans created for only Prison or Community",
+            "dataset": "scorecard-dataset",
+            "section": [
+                {
+                    "id": "scorecard-god",
+                    "display": "HL volumetrics and ratios",
+                    "description": "words",
+                    "visualisation": [
+                        {
+                            "id": "sc-god-1",
+                            "type": "scorecard",
+                            "display": "Sentence plans created- agreement status, at least 1 goal",
+                            "description": "Sentence plans created with an agreement status and >=1 goal",
+                            "column": {
+                                "key": [
+                                    {
+                                        "id": "$ref:to_date"
+                                    }
+                                ],
+                                "measure": [
+                                    {
+                                        "id": "$ref:plan_count"
+                                    }
+                                ],
+                                "expectNull": false
+                            }
+                        },
+                        {
+                            "id": "sc-god-2",
+                            "type": "scorecard",
+                            "display": "All goals created to date",
+                            "description": "By created date",
+                            "column": {
+                                "key": [
+                                    {
+                                        "id": "$ref:to_date"
+                                    }
+                                ],
+                                "measure": [
+                                    {
+                                        "id": "$ref:goal_count"
+                                    }
+                                ],
+                                "expectNull": false
+                            }
+                        },
+                        {
+                            "id": "sc-god-3",
+                            "type": "scorecard",
+                            "display": "All steps created to date",
+                            "description": "By created date",
+                            "column": {
+                                "key": [
+                                    {
+                                        "id": "$ref:to_date"
+                                    }
+                                ],
+                                "measure": [
+                                    {
+                                        "id": "$ref:step_count"
+                                    }
+                                ],
+                                "expectNull": false
+                            }
+                        },
+                        {
+                            "id": "sc-god-3",
+                            "type": "scorecard",
+                            "display": "Avg goals per plan",
+                            "description": "By created date",
+                            "column": {
+                                "key": [
+                                    {
+                                        "id": "$ref:to_date"
+                                    }
+                                ],
+                                "measure": [
+                                    {
+                                        "id": "$ref:avg_goals_per_plan"
+                                    }
+                                ],
+                                "expectNull": false
+                            }
+                        },
+                        {
+                            "id": "sc-god-4",
+                            "type": "scorecard",
+                            "display": "Min goals per plan",
+                            "description": "By created date",
+                            "column": {
+                                "key": [
+                                    {
+                                        "id": "$ref:to_date"
+                                    }
+                                ],
+                                "measure": [
+                                    {
+                                        "id": "$ref:min_goals_per_plan"
+                                    }
+                                ],
+                                "expectNull": false
+                            }
+                        },
+                        {
+                            "id": "sc-god-5",
+                            "type": "scorecard",
+                            "display": "Max goals per plan",
+                            "description": "By created date",
+                            "column": {
+                                "key": [
+                                    {
+                                        "id": "$ref:to_date"
+                                    }
+                                ],
+                                "measure": [
+                                    {
+                                        "id": "$ref:max_goals_per_plan"
+                                    }
+                                ],
+                                "expectNull": false
+                            }
+                        },
+                        {
+                            "id": "sc-god-6",
+                            "type": "scorecard",
+                            "display": "Avg steps per goal",
+                            "description": "By created date",
+                            "column": {
+                                "key": [
+                                    {
+                                        "id": "$ref:to_date"
+                                    }
+                                ],
+                                "measure": [
+                                    {
+                                        "id": "$ref:avg_steps_per_goal"
+                                    }
+                                ],
+                                "expectNull": false
+                            }
+                        },
+                        {
+                            "id": "sc-god-7",
+                            "type": "scorecard",
+                            "display": "Min steps per goal",
+                            "description": "By created date",
+                            "column": {
+                                "key": [
+                                    {
+                                        "id": "$ref:to_date"
+                                    }
+                                ],
+                                "measure": [
+                                    {
+                                        "id": "$ref:min_steps_per_goal"
+                                    }
+                                ],
+                                "expectNull": false
+                            }
+                        },
+                        {
+                            "id": "sc-god-8",
+                            "type": "scorecard",
+                            "display": "Max steps per goal",
+                            "description": "By created date",
+                            "column": {
+                                "key": [
+                                    {
+                                        "id": "$ref:to_date"
+                                    }
+                                ],
+                                "measure": [
+                                    {
+                                        "id": "$ref:max_steps_per_goal"
+                                    }
+                                ],
+                                "expectNull": false
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "id": "sp-creation-count",
             "name": "Sentence plan creation volumes",
             "description": "<strong>Dataset coverage before applying filters</strong><br><br>Volume of sentence plans created by date and cumulative view, showing the breakdown percentage of each agreement status. Sentence plan must have at least 1 goal to be included.<br><br><strong>Available controls</strong><br><br>Date range via Date range picker, either specific start and end dates or Pre set date ranges.<br><br><em>The use cases listed below are representative examples and are not intended to be a comprehensive list.</em><br><br><strong>Supported Use cases:</strong><br><br> - Proportion of sentence plans that currently have an agreement status<br> - Sentence plans by their current status<br><br><strong> Use cases not yet supported:</strong><br><br> - Volume of Private beta or National roll out only plans have been created<br> - Volume of plans created only for Prison or Community<br> - Sentence plan status duration<br>",
@@ -629,7 +877,7 @@
                                 "key": [
                                     {
                                         "id": "$ref:ts",
-                                        "display": "S.plan created date"
+                                        "display": "Sentence plan created date"
                                     }
                                 ],
                                 "measure": [
@@ -699,7 +947,7 @@
                                 "measure": [
                                     {
                                         "id": "$ref:ts",
-                                        "display": "S.plan created date"
+                                        "display": "Sentence plan created date"
                                     },
                                     {
                                         "id": "$ref:plan_count",
@@ -791,7 +1039,7 @@
                                 "measure": [
                                     {
                                         "id": "$ref:ts",
-                                        "display": "S.Plan Created month"
+                                        "display": "Sentence plan created month"
                                     },
                                     {
                                         "id": "$ref:monthly_count",
@@ -859,8 +1107,8 @@
         },
         {
             "id": "sp-active-users",
-            "name": "Sentence Plan active users (child)",
-            "description": "Active users by agreement, goals and steps",
+            "name": "Sentence Plan active users",
+            "description": "<strong>Dataset coverage before applying filters</strong><br><br> Provides a breakdown of user activity, showing how many Sentence Plan agreements, goals and steps each user has created.<br><br><strong>Available controls</strong><br><br> Sort agreement, goal and step creation counts by user ID, from lowest to highest or highest to lowest.<br><br><em>The use cases listed below are representative examples and are not intended to be a comprehensive list</em><br><br><strong>Supported Use cases:</strong><br><br> - Volume of agreements created by user<br> - Volume of goals created by user<br>- Volume of steps created by user<br><br><strong>Use cases not yet supported:</strong><br><br> - Average agreements/goals/steps created by user<br> - Min/max agreements/goals/steps created by user<br>",
             "dataset": "active-users-count",
             "section": [
                 {
@@ -885,10 +1133,6 @@
                                     {
                                         "id": "$ref:created_by_user_id",
                                         "display": "User ID"
-                                    },
-                                    {
-                                        "id": "$ref:plan_count",
-                                        "display": "Sentence plans created"
                                     },
                                     {
                                         "id": "$ref:agreement_count",
